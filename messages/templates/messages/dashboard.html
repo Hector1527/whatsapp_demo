@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Manager - Demo</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .whatsapp-green { background-color: #25D366; color: white; }
+        .message-card { transition: all 0.3s ease; border-left: 4px solid #25D366; }
+        .message-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .message-replied { border-left-color: #128C7E; background-color: #f8fffe; }
+        .message-pending { border-left-color: #dc3545; }
+        .badge-whatsapp { background-color: #25D366; }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark whatsapp-green">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-whatsapp me-2"></i>
+                WhatsApp Message Manager
+            </span>
+            <span class="navbar-text">
+                Demo Simulada
+            </span>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="card-title h4 mb-1">
+                                    <i class="bi bi-chat-dots text-success me-2"></i>
+                                    Mensajes de WhatsApp
+                                </h2>
+                                <p class="text-muted mb-0">Gestiona y responde mensajes entrantes</p>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-primary fs-6">{{ messages|length }} mensajes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages List -->
+        <div class="row">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="card message-card mb-3 {% if message.status == 'replied' %}message-replied{% else %}message-pending{% endif %}">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-person-circle text-muted me-2"></i>
+                                    <strong class="me-3">{{ message.from_number }}</strong>
+                                    <span class="badge {% if message.status == 'replied' %}bg-success{% else %}bg-warning{% endif %}">
+                                        {{ message.get_status_display }}
+                                    </span>
+                                </div>
+                                <p class="mb-2"><strong>Mensaje:</strong> {{ message.message_text }}</p>
+                                {% if message.response %}
+                                <div class="alert alert-success py-2 px-3 mt-2">
+                                    <strong><i class="bi bi-reply-fill me-1"></i>Respuesta:</strong> 
+                                    {{ message.response }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ message.timestamp|date:"d/m/Y H:i" }}
+                                </small>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                {% if message.status != 'replied' %}
+                                <a href="{% url 'reply_to_message' message.id %}" class="btn btn-success btn-sm">
+                                    <i class="bi bi-reply me-1"></i>Responder
+                                </a>
+                                {% else %}
+                                <span class="text-success">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Respondido
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- Empty State -->
+                <div class="card text-center py-5">
+                    <div class="card-body">
+                        <i class="bi bi-chat-square-text display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">No hay mensajes aún</h3>
+                        <p class="text-muted">Usa el simulador para enviar mensajes de prueba</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Simulator Card -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-play-circle me-2"></i>Simulador de Mensajes
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Simula mensajes entrantes de WhatsApp para probar el sistema:</p>
+                        <button class="btn btn-outline-primary" onclick="sendTestMessage()">
+                            <i class="bi bi-send me-1"></i>Enviar Mensaje de Prueba
+                        </button>
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Recarga la página después de enviar para ver los mensajes
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    function sendTestMessage() {
+        const testNumbers = ['+502 1234-5678', '+502 8765-4321', '+502 5555-6666'];
+        const testMessages = [
+            'Hola, me interesa su producto',
+            '¿Tienen disponible el producto?',
+            'Quiero hacer una compra',
+            'Buenos días, necesito información',
+            '¿Cuál es el precio?',
+            'Tienen delivery?'
+        ];
+        
+        const randomNumber = testNumbers[Math.floor(Math.random() * testNumbers.length)];
+        const randomMessage = testMessages[Math.floor(Math.random() * testMessages.length)];
+        
+        // Mostrar loading
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Enviando...';
+        btn.disabled = true;
+        
+        fetch('/webhook/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                from: randomNumber,
+                body: randomMessage
+            })
+        }).then(response => response.json())
+          .then(data => {
+              // Restaurar botón
+              btn.innerHTML = originalText;
+              btn.disabled = false;
+              
+              // Mostrar alerta bonita
+              showAlert('¡Mensaje simulado enviado! Recarga la página para verlo.', 'success');
+          })
+          .catch(error => {
+              btn.innerHTML = originalText;
+              btn.disabled = false;
+              showAlert('Error al enviar mensaje', 'danger');
+          });
+    }
+    
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.top = '20px';
+        alertDiv.style.right = '20px';
+        alertDiv.style.zIndex = '9999';
+        alertDiv.style.minWidth = '300px';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        // Auto-remove after 3 seconds
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 3000);
+    }
+    </script>
+</body>
+</html>
